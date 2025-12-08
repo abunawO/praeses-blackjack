@@ -1,5 +1,5 @@
 class GamesController < ApplicationController
-  before_action :set_game, only: [ :show, :hit, :stand, :restart, :double_down, :split ]
+  before_action :set_game, only: [:show, :hit, :stand, :restart, :double_down, :split]
 
   def new
     @game = Game.new
