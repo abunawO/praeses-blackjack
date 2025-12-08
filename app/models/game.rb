@@ -8,7 +8,7 @@ class Game < ApplicationRecord
       hand_results = hands_data["hand_results"] || Array.new(hands_array.size)
       doubled_down = hands_data["doubled_down"] || false
     else
-      hands_array = hands_data.is_a?(Array) ? hands_data : [hands_data].compact
+      hands_array = hands_data.is_a?(Array) ? hands_data : [ hands_data ].compact
       current_index = 0
       hand_results = Array.new(hands_array.size)
       doubled_down = false

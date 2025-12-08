@@ -15,13 +15,13 @@ module Blackjack
     # Build an engine with provided deck/hands/state.
     def initialize(deck:, player_hand: nil, player_hands: nil, dealer_hand:, state: :in_progress, result_message: nil, doubled_down: false, current_hand_index: 0, hand_results: nil)
       @deck           = deck
-      @player_hands   = (player_hands || [player_hand]).compact
-      @player_hands   = [Hand.new] if @player_hands.empty?
+      @player_hands   = (player_hands || [ player_hand ]).compact
+      @player_hands   = [ Hand.new ] if @player_hands.empty?
       @dealer_hand    = dealer_hand
       @state          = state
       @result_message = result_message
       @doubled_down   = doubled_down
-      @current_hand_index = [current_hand_index, @player_hands.size - 1].min
+      @current_hand_index = [ current_hand_index, @player_hands.size - 1 ].min
       @hand_results   = hand_results || Array.new(@player_hands.size)
     end
 
@@ -81,13 +81,13 @@ module Blackjack
       return unless current_player_hand.cards.first.rank == current_player_hand.cards.last.rank
 
       first_card, second_card = current_player_hand.cards
-      first_hand = Hand.new([first_card])
-      second_hand = Hand.new([second_card])
+      first_hand = Hand.new([ first_card ])
+      second_hand = Hand.new([ second_card ])
 
       first_hand.add_card(deck.draw)
       second_hand.add_card(deck.draw)
 
-      @player_hands = [first_hand, second_hand]
+      @player_hands = [ first_hand, second_hand ]
       @hand_results = Array.new(@player_hands.size)
       @current_hand_index = 0
     end
@@ -205,9 +205,9 @@ module Blackjack
       player_hands = if raw_player_hands
         Array(raw_player_hands).map { |h| Hand.from_h(h) }
       else
-        [Hand.from_h(hash["player_hand"])]
+        [ Hand.from_h(hash["player_hand"]) ]
       end
-      player_hands = [Hand.new] if player_hands.empty?
+      player_hands = [ Hand.new ] if player_hands.empty?
 
       new(
         deck: Deck.from_h(hash["deck"]),
