@@ -25,7 +25,7 @@ Then open http://localhost:3000 and start a game.
 - Dealer draws to 17; aces count as 1 or 11. Result and state are shown with alerts.
 
 ## Tests
-No automated tests are defined yet. Run future suites with:
+Run the test suite:
 ```bash
 bin/rails test
 ```
