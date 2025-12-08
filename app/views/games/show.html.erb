@@ -1,11 +1,15 @@
-<div class="blackjack-container">
+<div class="blackjack-container" data-outcome="<%= @game.state.in?(%w[player_win dealer_bust]) ? "win" : @game.state.in?(%w[dealer_win player_bust]) ? "lose" : "" %>">
   <div class="top-actions">
-    <%= button_to "Reset", root_path, method: :get %>
+    <%= button_to "Reset", root_path, method: :get, class: "btn-primary" %>
   </div>
   <h1>Blackjack</h1>
 
   <div class="blackjack-meta">
-    <p>State: <strong><%= @game.state %></strong></p>
+    <p>State: <strong><%= @game.state.to_s.tr("_", " ") %></strong></p>
+    <p>Bet: <strong><%= @game.bet_amount %></strong> | Balance: <strong><%= @game.player_balance %></strong></p>
+    <% if @engine.player_hands.size > 1 && @game.state == "in_progress" %>
+      <p>Playing Hand <%= @engine.current_hand_index + 1 %> of <%= @engine.player_hands.size %></p>
+    <% end %>
     <% if @game.result.present? %>
       <% alert_class = case @game.state
          when "player_win", "dealer_bust" then "alert alert-win"
@@ -20,12 +24,23 @@
 
   <div class="blackjack-section">
     <h2>Player</h2>
-    <ul class="cards">
-      <% @engine.player_hand.cards.each do |card| %>
-        <li><%= card.to_s %></li>
-      <% end %>
-    </ul>
-    <p class="total">Total: <%= @engine.player_hand.best_value %></p>
+    <% @engine.player_hands.each_with_index do |hand, idx| %>
+      <p>
+        <strong>Hand <%= idx + 1 %></strong>
+        <% if @game.state == "in_progress" && @engine.current_hand_index == idx %>
+          <span class="pill pill-active">Playing</span>
+        <% end %>
+        <% if @engine.hand_results[idx].present? %>
+          <span class="pill <%= "pill-#{@engine.hand_results[idx]}" %>"><%= @engine.hand_results[idx].to_s.tr("_", " ") %></span>
+        <% end %>
+      </p>
+      <ul class="cards">
+        <% hand.cards.each do |card| %>
+          <li><%= card.to_s %></li>
+        <% end %>
+      </ul>
+      <p class="total">Total: <%= hand.best_value %></p>
+    <% end %>
   </div>
 
   <div class="blackjack-section">
@@ -48,11 +63,83 @@
 
   <div class="actions">
     <% if @game.state == "in_progress" %>
-      <%= button_to "Hit", hit_game_path(@game), method: :post %>
-      <%= button_to "Stand", stand_game_path(@game), method: :post %>
+      <%= button_to "Hit", hit_game_path(@game), method: :post, class: "btn-primary" %>
+      <%= button_to "Stand", stand_game_path(@game), method: :post, class: "btn-primary" %>
+      <% if @engine.player_hands.size == 1 && @engine.player_hands.first.size == 2 && @engine.player_hands.first.cards.first.rank == @engine.player_hands.first.cards.last.rank %>
+        <%= button_to "Split", split_game_path(@game), method: :post, class: "btn-primary" %>
+      <% end %>
+      <% if @engine.player_hands.size == 1 && @engine.player_hands.first.size == 2 %>
+        <%= button_to "Double Down", double_down_game_path(@game), method: :post, class: "btn-primary" %>
+      <% end %>
     <% else %>
       <p>Game over.</p>
-      <%= button_to "Play Again", restart_game_path(@game), method: :post %>
+      <%= button_to "Play Again", restart_game_path(@game), method: :post, class: "btn-primary" %>
     <% end %>
   </div>
 </div>
+
+<% if @game.player_balance.to_i <= 0 %>
+  <div class="modal-overlay">
+    <div class="modal">
+      <h3>Out of Funds</h3>
+      <p>Your balance is empty. Return to the start page to add funds and begin a new game.</p>
+      <div class="actions">
+        <%= button_to "Add Funds", root_path, method: :get, class: "btn-primary" %>
+      </div>
+    </div>
+  </div>
+<% end %>
+
+<script>
+  (() => {
+    const container = document.querySelector(".blackjack-container");
+    if (!container) return;
+    const outcome = container.dataset.outcome;
+    if (!outcome) return;
+
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+
+    const playClap = () => {
+      const duration = 3;
+      for (let i = 0; i < 6; i++) {
+        const startTime = ctx.currentTime + i * 0.3;
+        const noiseBuffer = ctx.createBuffer(1, ctx.sampleRate * 0.2, ctx.sampleRate);
+        const data = noiseBuffer.getChannelData(0);
+        for (let j = 0; j < data.length; j++) data[j] = (Math.random() * 2 - 1) * Math.exp(-j / (ctx.sampleRate * 0.08));
+        const noise = ctx.createBufferSource();
+        noise.buffer = noiseBuffer;
+        const filter = ctx.createBiquadFilter();
+        filter.type = "highpass";
+        filter.frequency.value = 800;
+        const gain = ctx.createGain();
+        gain.gain.setValueAtTime(0.6, startTime);
+        gain.gain.exponentialRampToValueAtTime(0.01, startTime + 0.2);
+        noise.connect(filter).connect(gain).connect(ctx.destination);
+        noise.start(startTime);
+        noise.stop(startTime + 0.21);
+      }
+      setTimeout(() => ctx.close(), duration * 1000);
+    };
+
+    const playAww = () => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = "sawtooth";
+      osc.frequency.setValueAtTime(320, ctx.currentTime);
+      osc.frequency.exponentialRampToValueAtTime(160, ctx.currentTime + 2.5);
+      gain.gain.setValueAtTime(0.0001, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.3, ctx.currentTime + 0.05);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 3);
+      osc.connect(gain).connect(ctx.destination);
+      osc.start();
+      osc.stop(ctx.currentTime + 3);
+      setTimeout(() => ctx.close(), 3100);
+    };
+
+    if (outcome === "win") {
+      playClap();
+    } else if (outcome === "lose") {
+      playAww();
+    }
+  })();
+</script>

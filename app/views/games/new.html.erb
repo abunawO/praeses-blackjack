@@ -3,9 +3,25 @@
 
   <p>Try to reach 21 without busting. Aces count as 1 or 11, face cards are 10, and the dealer draws to 17. If you beat the dealer without going over 21, you win.</p>
 
-  <p>Click below to start a new game.</p>
+  <p>Select your bet amount and starting balance, then click below to start a new game.</p>
 
-  <div class="actions">
-    <%= button_to "Start Game", games_path, method: :post %>
-  </div>
+  <% if flash[:alert].present? %>
+    <div class="alert alert-lose"><%= flash[:alert] %></div>
+  <% end %>
+
+  <%= form_with model: @game, url: games_path, method: :post, class: "start-form" do |f| %>
+    <div class="field">
+      <%= f.label :bet_amount, "Bet Amount" %>
+      <%= f.number_field :bet_amount, value: 100, min: 1 %>
+    </div>
+
+    <div class="field">
+      <%= f.label :player_balance, "Starting Balance" %>
+      <%= f.number_field :player_balance, value: 1000, min: 1 %>
+    </div>
+
+    <div class="actions">
+      <%= f.submit "Start Game", class: "btn-primary" %>
+    </div>
+  <% end %>
 </div>

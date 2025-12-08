@@ -16,6 +16,8 @@ Rails.application.routes.draw do
       post :hit
       post :stand
       post :restart
+      post :double_down
+      post :split
     end
   end
 end

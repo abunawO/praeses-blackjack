@@ -10,11 +10,13 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2025_12_08_152548) do
+ActiveRecord::Schema[8.1].define(version: 2025_12_08_191354) do
   create_table "games", force: :cascade do |t|
+    t.integer "bet_amount"
     t.datetime "created_at", null: false
     t.json "dealer_hand"
     t.json "deck"
+    t.integer "player_balance"
     t.json "player_hand"
     t.string "result"
     t.string "state"
