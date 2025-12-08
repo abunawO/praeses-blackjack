@@ -1,0 +1,58 @@
+<div class="blackjack-container">
+  <div class="top-actions">
+    <%= button_to "Reset", root_path, method: :get %>
+  </div>
+  <h1>Blackjack</h1>
+
+  <div class="blackjack-meta">
+    <p>State: <strong><%= @game.state %></strong></p>
+    <% if @game.result.present? %>
+      <% alert_class = case @game.state
+         when "player_win", "dealer_bust" then "alert alert-win"
+         when "dealer_win", "player_bust" then "alert alert-lose"
+         else "alert alert-neutral"
+         end %>
+      <div class="<%= alert_class %>">
+        <%= @game.result %>
+      </div>
+    <% end %>
+  </div>
+
+  <div class="blackjack-section">
+    <h2>Player</h2>
+    <ul class="cards">
+      <% @engine.player_hand.cards.each do |card| %>
+        <li><%= card.to_s %></li>
+      <% end %>
+    </ul>
+    <p class="total">Total: <%= @engine.player_hand.best_value %></p>
+  </div>
+
+  <div class="blackjack-section">
+    <h2>Dealer</h2>
+    <ul class="cards">
+      <% if @game.state == "in_progress" %>
+        <% first = @engine.dealer_hand.cards.first %>
+        <li><%= first.to_s %></li>
+        <li>Hidden card</li>
+      <% else %>
+        <% @engine.dealer_hand.cards.each do |card| %>
+          <li><%= card.to_s %></li>
+        <% end %>
+      <% end %>
+    </ul>
+    <% unless @game.state == "in_progress" %>
+      <p class="total">Total: <%= @engine.dealer_hand.best_value %></p>
+    <% end %>
+  </div>
+
+  <div class="actions">
+    <% if @game.state == "in_progress" %>
+      <%= button_to "Hit", hit_game_path(@game), method: :post %>
+      <%= button_to "Stand", stand_game_path(@game), method: :post %>
+    <% else %>
+      <p>Game over.</p>
+      <%= button_to "Play Again", restart_game_path(@game), method: :post %>
+    <% end %>
+  </div>
+</div>
