@@ -11,12 +11,12 @@
 
   <%= form_with model: @game, url: games_path, method: :post, class: "start-form" do |f| %>
     <div class="field">
-      <%= f.label :bet_amount, "Bet Amount" %>
+      <%= f.label :bet_amount, "Bet Amount ($)" %>
       <%= f.number_field :bet_amount, value: 100, min: 1 %>
     </div>
 
     <div class="field">
-      <%= f.label :player_balance, "Starting Balance" %>
+      <%= f.label :player_balance, "Starting Balance ($)" %>
       <%= f.number_field :player_balance, value: 1000, min: 1 %>
     </div>
 

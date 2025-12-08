@@ -6,7 +6,7 @@
 
   <div class="blackjack-meta">
     <p>State: <strong><%= @game.state.to_s.tr("_", " ") %></strong></p>
-    <p>Bet: <strong><%= @game.bet_amount %></strong> | Balance: <strong><%= @game.player_balance %></strong></p>
+    <p>Bet: <strong>$<%= @game.bet_amount %></strong> | Balance: <strong>$<%= @game.player_balance %></strong></p>
     <% if @engine.player_hands.size > 1 && @game.state == "in_progress" %>
       <p>Playing Hand <%= @engine.current_hand_index + 1 %> of <%= @engine.player_hands.size %></p>
     <% end %>
