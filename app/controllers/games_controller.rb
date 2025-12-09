@@ -9,8 +9,10 @@ class GamesController < ApplicationController
     # Start a new engine and persist its initial state.
     engine = Blackjack::GameEngine.start_new_game
     data   = engine.to_h
-    bet_amount = params.dig(:game, :bet_amount).presence&.to_i || 100
-    player_balance = params.dig(:game, :player_balance).presence&.to_i || 1000
+    bet_amount = params.dig(:game, :bet_amount).to_i
+    player_balance = params.dig(:game, :player_balance).to_i
+    bet_amount = 100 if bet_amount <= 0
+    player_balance = 1000 if player_balance <= 0
 
     if bet_amount <= 0 || player_balance <= 0 || bet_amount > player_balance
       redirect_to new_game_path, alert: "Bet must be positive and cannot exceed your balance." and return
@@ -37,10 +39,15 @@ class GamesController < ApplicationController
   def show
     # Build engine for rendering current state.
     @engine = @game.engine
+  rescue StandardError
+    redirect_to new_game_path, alert: "Could not load game state. Please start a new game." and return
   end
 
   def hit
     engine = @game.engine
+    unless engine&.in_progress?
+      redirect_to @game, alert: "Cannot act on a finished game." and return
+    end
     engine.hit_player
     @game.update_from_engine!(engine)
     @game.settle!(engine) if engine.terminal_state?
@@ -50,6 +57,9 @@ class GamesController < ApplicationController
 
   def stand
     engine = @game.engine
+    unless engine&.in_progress?
+      redirect_to @game, alert: "Cannot act on a finished game." and return
+    end
     engine.stand
     @game.update_from_engine!(engine)
     @game.settle!(engine) if engine.terminal_state?
@@ -59,6 +69,9 @@ class GamesController < ApplicationController
 
   def double_down
     engine = @game.engine
+    unless engine&.in_progress?
+      redirect_to @game, alert: "Cannot act on a finished game." and return
+    end
     engine.double_down
     @game.update_from_engine!(engine)
     @game.settle!(engine) if engine.terminal_state?
@@ -68,6 +81,9 @@ class GamesController < ApplicationController
 
   def split
     engine = @game.engine
+    unless engine&.in_progress?
+      redirect_to @game, alert: "Cannot act on a finished game." and return
+    end
     engine.split
     @game.update_from_engine!(engine)
 

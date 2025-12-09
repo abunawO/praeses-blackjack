@@ -24,6 +24,8 @@ class Game < ApplicationRecord
       "hand_results" => hand_results,
       "doubled_down" => doubled_down
     )
+  rescue StandardError
+    Blackjack::GameEngine.start_new_game
   end
 
   # Persist engine state back to this record.

@@ -1,8 +1,12 @@
 <div class="blackjack-container" data-outcome="<%= @game.state.in?(%w[player_win dealer_bust]) ? "win" : @game.state.in?(%w[dealer_win player_bust]) ? "lose" : "" %>">
   <div class="top-actions">
-    <%= button_to "Reset", root_path, method: :get, class: "btn-primary" %>
+    <%= button_to "End Game", root_path, method: :get, class: "btn-primary" %>
   </div>
   <h1>Blackjack</h1>
+
+  <% if flash[:alert].present? %>
+    <div class="alert alert-lose"><%= flash[:alert] %></div>
+  <% end %>
 
   <div class="blackjack-meta">
     <p>State: <strong><%= @game.state.to_s.tr("_", " ") %></strong></p>
@@ -63,17 +67,17 @@
 
   <div class="actions">
     <% if @game.state == "in_progress" %>
-      <%= button_to "Hit", hit_game_path(@game), method: :post, class: "btn-primary" %>
-      <%= button_to "Stand", stand_game_path(@game), method: :post, class: "btn-primary" %>
+      <%= button_to "Hit", hit_game_path(@game), method: :post, class: "btn-hit" %>
+      <%= button_to "Stand", stand_game_path(@game), method: :post, class: "btn-stand" %>
       <% if @engine.player_hands.size == 1 && @engine.player_hands.first.size == 2 && @engine.player_hands.first.cards.first.rank == @engine.player_hands.first.cards.last.rank %>
-        <%= button_to "Split", split_game_path(@game), method: :post, class: "btn-primary" %>
+        <%= button_to "Split", split_game_path(@game), method: :post, class: "btn-split" %>
       <% end %>
       <% if @engine.player_hands.size == 1 && @engine.player_hands.first.size == 2 %>
-        <%= button_to "Double Down", double_down_game_path(@game), method: :post, class: "btn-primary" %>
+        <%= button_to "Double Down", double_down_game_path(@game), method: :post, class: "btn-double" %>
       <% end %>
     <% else %>
       <p>Game over.</p>
-      <%= button_to "Play Again", restart_game_path(@game), method: :post, class: "btn-primary" %>
+      <%= button_to "Play Again", restart_game_path(@game), method: :post, class: "btn-play" %>
     <% end %>
   </div>
 </div>
